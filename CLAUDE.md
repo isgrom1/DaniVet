@@ -69,6 +69,9 @@ toca, la instala al bloquearse, después de guardar lo abierto. Al desbloquear s
 
 ## Versiones publicadas
 
+- 1.4.2: la barra de formato ya no mueve el cursor si se sigue escribiendo de inmediato (ejecución n.º 14, 18-12-2026).
+- 1.4.1: las hojas emergentes no enfocan el primer campo si ya se tocó o se escribió en ellas (publicada en la ejecución
+  n.º 13, cuya verificación de la URL falló por el problema que corrige 1.4.2).
 - 1.4.0: indicaciones con formato (subtítulos, negritas, viñetas y tablas) y para varios pacientes del mismo tutor con su peso;
   las hojas emergentes ya no mueven el cursor al guardarse la consulta (ejecución n.º 12, 25-10-2026). Desde entonces los trabajos
   con Playwright corren en `ubuntu-24.04` (ver `docs/tecnico.md`, sección 6).
