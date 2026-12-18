@@ -12,6 +12,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.4.2',
+    date: '2026-12-18',
+    items: ['Al usar la barra de formato (subtítulo, negrita o viñeta) y seguir escribiendo de inmediato, el cursor ya no vuelve atrás.'],
+  },
+  {
     version: '1.4.1',
     date: '2026-12-18',
     items: ['Al abrir una ventana emergente y empezar a escribir de inmediato, el cursor ya no salta al primer campo.'],
