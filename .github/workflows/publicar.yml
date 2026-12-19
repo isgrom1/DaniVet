@@ -1,5 +1,7 @@
+# DaniVet se compila desde el código de FreelanceVet (un solo código para las dos apps), en la versión fijada en
+# freelancevet.lock, con su propia identidad: base de datos, cifrado y respaldos "vetcasa", y nombre visible "DApp".
 # Pruebas en cada cambio y publicación automática en GitHub Pages desde la rama principal del repositorio.
-# Después de publicar, el flujo de aceptación completo se ejecuta contra la URL real (HTTPS) desde los servidores de GitHub.
+# Después de publicar, el flujo de aceptación se ejecuta contra la URL real (HTTPS) desde los servidores de GitHub.
 name: Pruebas y publicación
 
 on:
@@ -14,35 +16,55 @@ on:
 permissions:
   contents: read
 
+env:
+  APP_REPO: isgrom1/FreelanceVet
+  # Identidad de DaniVet: NO cambiarla (dejaría ilegibles los datos y respaldos existentes).
+  VITE_APP_ID: vetcasa
+  VITE_APP_NAME: DApp
+  E2E_APP_ID: vetcasa
+
 jobs:
   pruebas:
     name: Pruebas (tipos, unitarias, compilación y flujo en iPhone emulado)
     # Ubuntu 24.04 fijo: desde octubre de 2026 «ubuntu-latest» es 26.04 y Playwright 1.56 no instala Chromium ahí.
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v5
+      - id: lock
+        working-directory: .
+        run: echo "ref=$(tr -d '[:space:]' < freelancevet.lock)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.APP_REPO }}
+          ref: ${{ steps.lock.outputs.ref }}
+          path: app
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: app/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Flujo de aceptación y actualización real de la app instalada
+      - name: Flujo de aceptación a domicilio y actualización real de la app instalada
         run: npm run test:e2e
         env:
           E2E_UPDATE: '1'
       - name: Guardar resultados y capturas
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: resultados-pruebas
           path: |
-            test-results/
-            e2e/.artifacts/
+            app/test-results/
+            app/e2e/.artifacts/
           retention-days: 14
           if-no-files-found: ignore
 
@@ -86,20 +108,33 @@ jobs:
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+      - id: lock
+        run: echo "ref=$(tr -d '[:space:]' < freelancevet.lock)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.APP_REPO }}
+          ref: ${{ steps.lock.outputs.ref }}
+          path: app
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: app/package-lock.json
       - run: npm ci
+        working-directory: app
       - id: pages
         uses: actions/configure-pages@v5
       - name: Compilar para la ruta publicada
-        run: npm run build
+        working-directory: app
+        run: |
+          npm run build
+          # La política de privacidad publicada es la de FreelanceVet (sincronización con Google): no corresponde aquí.
+          rm -f dist/privacidad.html
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: app/dist
       - id: despliegue
         uses: actions/deploy-pages@v4
 
@@ -108,15 +143,27 @@ jobs:
     needs: publicar
     # Igual que en «pruebas»: Playwright 1.56 no instala Chromium en Ubuntu 26.04.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       URL: ${{ needs.publicar.outputs.url }}
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v5
+      - id: lock
+        working-directory: .
+        run: echo "ref=$(tr -d '[:space:]' < freelancevet.lock)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.APP_REPO }}
+          ref: ${{ steps.lock.outputs.ref }}
+          path: app
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: app/package-lock.json
       - run: npm ci
       - name: Esperar a que la URL responda por HTTPS
         run: |
@@ -137,11 +184,12 @@ jobs:
           E2E_BASE_URL: ${{ needs.publicar.outputs.url }}
       - name: Guardar resultados y capturas
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: verificacion-url-publicada
           path: |
-            test-results/
-            e2e/.artifacts/
+            app/test-results/
+            app/e2e/.artifacts/
           retention-days: 30
           if-no-files-found: ignore
