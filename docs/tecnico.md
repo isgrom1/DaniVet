@@ -1,7 +1,6 @@
 # Documentación técnica de DApp
 
-> **Nota (19-12-2026):** desde la versión 2.0.0 el código está en el repositorio FreelanceVet y DaniVet se compila desde ahí
-> con su identidad `vetcasa`. Esta documentación describe la arquitectura hasta 1.4.2; la vigente está en FreelanceVet (`docs/tecnico.md`).
+> **Nota (19-12-2026):** DaniVet se integró en FreelanceVet; esta dirección solo publica un aviso con el enlace nuevo. Esta documentación describe la arquitectura hasta 1.4.2; la vigente está en FreelanceVet (`docs/tecnico.md`).
 
 ## 1. Arquitectura en una página
 

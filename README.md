@@ -1,7 +1,8 @@
 # DApp
 
-> **Desde la versión 2.0.0, DaniVet se compila desde el código de [FreelanceVet](https://github.com/isgrom1/FreelanceVet)**
-> (una sola app con dos instalaciones; ver `CLAUDE.md`). Este repositorio fija la versión en `freelancevet.lock` y la publica.
+> **DaniVet (DApp) se integró en [FreelanceVet](https://isgrom1.github.io/FreelanceVet/) el 19-12-2026.**
+> La dirección https://isgrom1.github.io/DaniVet/ muestra un aviso con el enlace nuevo (carpeta `aviso/`). El código
+> sigue en el repositorio [isgrom1/FreelanceVet](https://github.com/isgrom1/FreelanceVet); lo de abajo describe la app hasta 1.4.2.
 
 Aplicación web instalable (PWA) para una médica veterinaria independiente que atiende a domicilio en Chile. Se usa desde el iPhone (Safari → "Agregar a inicio"), funciona sin conexión y guarda los datos **cifrados en el propio teléfono**. No requiere servidores, bases de datos ni instalación de programas.
 
